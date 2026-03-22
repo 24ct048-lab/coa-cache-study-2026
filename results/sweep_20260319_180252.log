@@ -1,0 +1,5 @@
+[Thu Mar 19 06:02:52 PM IST 2026] Starting sweep: CPU=TimingSimpleCPU, runs=40
+[Thu Mar 19 06:02:52 PM IST 2026] gem5=/var/home/czx/Desktop/COA/cache-benchmarks/gem5/build/RISCV/gem5.opt
+[Thu Mar 19 06:02:52 PM IST 2026] config=./cache_sweep.py
+
+[1/40] bench=seq_bench assoc=1 cpu=TimingSimpleCPU

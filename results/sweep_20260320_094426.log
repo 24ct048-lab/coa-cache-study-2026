@@ -1,0 +1,89 @@
+[Fri Mar 20 09:44:26 AM IST 2026] Starting sweep: CPU=TimingSimpleCPU, runs=40
+[Fri Mar 20 09:44:26 AM IST 2026] gem5=/home/czx/Desktop/COA/cache-benchmarks/gem5/build/RISCV/gem5.opt
+[Fri Mar 20 09:44:26 AM IST 2026] config=./cache_sweep.py
+
+[1/40] bench=seq_bench assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/seq_bench/1way/stats.txt
+[2/40] bench=seq_bench assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/seq_bench/2way/stats.txt
+[3/40] bench=seq_bench assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/seq_bench/4way/stats.txt
+[4/40] bench=seq_bench assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/seq_bench/8way/stats.txt
+[5/40] bench=seq_bench assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/seq_bench/16way/stats.txt
+[6/40] bench=stride_1 assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_1/1way/stats.txt
+[7/40] bench=stride_1 assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_1/2way/stats.txt
+[8/40] bench=stride_1 assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_1/4way/stats.txt
+[9/40] bench=stride_1 assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_1/8way/stats.txt
+[10/40] bench=stride_1 assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_1/16way/stats.txt
+[11/40] bench=stride_4 assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_4/1way/stats.txt
+[12/40] bench=stride_4 assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_4/2way/stats.txt
+[13/40] bench=stride_4 assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_4/4way/stats.txt
+[14/40] bench=stride_4 assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_4/8way/stats.txt
+[15/40] bench=stride_4 assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_4/16way/stats.txt
+[16/40] bench=stride_16 assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_16/1way/stats.txt
+[17/40] bench=stride_16 assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_16/2way/stats.txt
+[18/40] bench=stride_16 assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_16/4way/stats.txt
+[19/40] bench=stride_16 assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_16/8way/stats.txt
+[20/40] bench=stride_16 assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_16/16way/stats.txt
+[21/40] bench=stride_64 assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_64/1way/stats.txt
+[22/40] bench=stride_64 assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_64/2way/stats.txt
+[23/40] bench=stride_64 assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_64/4way/stats.txt
+[24/40] bench=stride_64 assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_64/8way/stats.txt
+[25/40] bench=stride_64 assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_64/16way/stats.txt
+[26/40] bench=stride_2048 assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_2048/1way/stats.txt
+[27/40] bench=stride_2048 assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_2048/2way/stats.txt
+[28/40] bench=stride_2048 assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_2048/4way/stats.txt
+[29/40] bench=stride_2048 assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_2048/8way/stats.txt
+[30/40] bench=stride_2048 assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/stride_2048/16way/stats.txt
+[31/40] bench=ptr_chase_seq assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_seq/1way/stats.txt
+[32/40] bench=ptr_chase_seq assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_seq/2way/stats.txt
+[33/40] bench=ptr_chase_seq assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_seq/4way/stats.txt
+[34/40] bench=ptr_chase_seq assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_seq/8way/stats.txt
+[35/40] bench=ptr_chase_seq assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_seq/16way/stats.txt
+[36/40] bench=ptr_chase_shuffle assoc=1 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_shuffle/1way/stats.txt
+[37/40] bench=ptr_chase_shuffle assoc=2 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_shuffle/2way/stats.txt
+[38/40] bench=ptr_chase_shuffle assoc=4 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_shuffle/4way/stats.txt
+[39/40] bench=ptr_chase_shuffle assoc=8 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_shuffle/8way/stats.txt
+[40/40] bench=ptr_chase_shuffle assoc=16 cpu=TimingSimpleCPU
+  [OK]  stats → results/ptr_chase_shuffle/16way/stats.txt
+
+===== Sweep complete (40/40 runs) =====
+Log saved: results/sweep_20260320_094426.log
+Next step:
+  python3 parse_results.py --results-dir results --output summary.csv

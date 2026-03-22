@@ -1,0 +1,76 @@
+warn: Base 10 memory/cache size 512MB will be cast to base 2 size 512MiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+Global frequency set at 1000000000000 ticks per second
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/sim/process.cc:138: fatal: fatal condition !seWorkload occurred: Couldn't find appropriate workload object.
+Memory Usage: 695756 KBytes
+warn: Base 10 memory/cache size 512MB will be cast to base 2 size 512MiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+Global frequency set at 1000000000000 ticks per second
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.0
+gem5 compiled Mar 18 2026 17:56:38
+gem5 started Mar 19 2026 18:18:09
+gem5 executing on 17.1.20.175.adsl-pool.jlccptt.net.cn, pid 30470
+command line: /var/home/czx/Desktop/COA/cache-benchmarks/gem5/build/RISCV/gem5.opt --outdir=results/seq_bench/1way ./cache_sweep.py --binary ./bin/seq_bench --l1d-assoc 1 --l1d-size 32kB --clock 3GHz
+
+[cache_sweep.py] Starting: binary=./bin/seq_bench, l1d_assoc=1, l1d_size=32kB, clock=3GHz
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/var/home/czx/Desktop/COA/cache-benchmarks/bin/seq_bench'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+=== SEQUENTIAL ===
+  array_size_bytes : 262144
+  array_elems      : 65536
+  warmup_passes    : 10
+  compute_passes   : 200
+  stride_elems     : 1  (4 bytes)
+  ROI              : m5_reset_stats -> m5_dump_stats
+
+result_sink = -926416896  (correctness check — must be non-zero)
+[cache_sweep.py] Exiting @ tick 77593886775 : exiting with last active thread context
+warn: Base 10 memory/cache size 512MB will be cast to base 2 size 512MiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+Global frequency set at 1000000000000 ticks per second
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.0
+gem5 compiled Mar 18 2026 17:56:38
+gem5 started Mar 20 2026 09:44:26
+gem5 executing on 17.1.20.175.adsl-pool.jlccptt.net.cn, pid 24014
+command line: /home/czx/Desktop/COA/cache-benchmarks/gem5/build/RISCV/gem5.opt --outdir=results/seq_bench/1way ./cache_sweep.py --binary ./bin/seq_bench --l1d-assoc 1 --l1d-size 32kB --clock 3GHz
+
+[cache_sweep.py] Starting: binary=./bin/seq_bench, l1d_assoc=1, l1d_size=32kB, clock=3GHz
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/czx/Desktop/COA/cache-benchmarks/bin/seq_bench'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+=== SEQUENTIAL ===
+  array_size_bytes : 262144
+  array_elems      : 65536
+  warmup_passes    : 10
+  compute_passes   : 200
+  stride_elems     : 1  (4 bytes)
+  ROI              : m5_reset_stats -> m5_dump_stats
+
+result_sink = -926416896  (correctness check — must be non-zero)
+[cache_sweep.py] Exiting @ tick 77593886775 : exiting with last active thread context

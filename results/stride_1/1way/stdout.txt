@@ -1,0 +1,76 @@
+warn: Base 10 memory/cache size 512MB will be cast to base 2 size 512MiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+Global frequency set at 1000000000000 ticks per second
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.0
+gem5 compiled Mar 18 2026 17:56:38
+gem5 started Mar 19 2026 18:20:29
+gem5 executing on 17.1.20.175.adsl-pool.jlccptt.net.cn, pid 32060
+command line: /var/home/czx/Desktop/COA/cache-benchmarks/gem5/build/RISCV/gem5.opt --outdir=results/stride_1/1way ./cache_sweep.py --binary ./bin/stride_1 --l1d-assoc 1 --l1d-size 32kB --clock 3GHz
+
+[cache_sweep.py] Starting: binary=./bin/stride_1, l1d_assoc=1, l1d_size=32kB, clock=3GHz
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/var/home/czx/Desktop/COA/cache-benchmarks/bin/stride_1'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+=== STRIDE-1 (4 bytes) ===
+  array_size_bytes : 262144
+  array_elems      : 65536
+  warmup_passes    : 10
+  compute_passes   : 200
+  stride_elems     : 1  (4 bytes)
+  ROI              : m5_reset_stats -> m5_dump_stats
+
+  pass_elems       : 65536
+  adjusted_passes  : 200
+  total_accesses   : 13107200
+
+result_sink = 6553600  (correctness check — must be non-zero)
+[cache_sweep.py] Exiting @ tick 81656269326 : exiting with last active thread context
+warn: Base 10 memory/cache size 512MB will be cast to base 2 size 512MiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+warn: Base 10 memory/cache size 32kB will be cast to base 2 size 32KiB.
+Global frequency set at 1000000000000 ticks per second
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.0
+gem5 compiled Mar 18 2026 17:56:38
+gem5 started Mar 20 2026 09:46:40
+gem5 executing on 17.1.20.175.adsl-pool.jlccptt.net.cn, pid 25863
+command line: /home/czx/Desktop/COA/cache-benchmarks/gem5/build/RISCV/gem5.opt --outdir=results/stride_1/1way ./cache_sweep.py --binary ./bin/stride_1 --l1d-assoc 1 --l1d-size 32kB --clock 3GHz
+
+[cache_sweep.py] Starting: binary=./bin/stride_1, l1d_assoc=1, l1d_size=32kB, clock=3GHz
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/czx/Desktop/COA/cache-benchmarks/bin/stride_1'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+=== STRIDE-1 (4 bytes) ===
+  array_size_bytes : 262144
+  array_elems      : 65536
+  warmup_passes    : 10
+  compute_passes   : 200
+  stride_elems     : 1  (4 bytes)
+  ROI              : m5_reset_stats -> m5_dump_stats
+
+  pass_elems       : 65536
+  adjusted_passes  : 200
+  total_accesses   : 13107200
+
+result_sink = 6553600  (correctness check — must be non-zero)
+[cache_sweep.py] Exiting @ tick 81656269326 : exiting with last active thread context
