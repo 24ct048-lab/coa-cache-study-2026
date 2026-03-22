@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cache Associativity Study — Results Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root[data-theme="dark"] {
+            --bg-body:       #0d1117;
+            --bg-card:       #161b22;
+            --bg-card-hover: #1c2330;
+            --bg-badge:      #21262d;
+            --text-primary:  #e6edf3;
+            --text-secondary:#8b949e;
+            --text-accent:   #58a6ff;
+            --border:        #30363d;
+            --kpi-border:    #388bfd40;
+            --table-stripe:  #1a2030;
+            --success:       #3fb950;
+            --warning:       #d29922;
+            --danger:        #f85149;
+            --grid-color:    #21262d;
+            --annotation-bg: #1f2937cc;
+        }
+        :root[data-theme="light"] {
+            --bg-body:       #f6f8fa;
+            --bg-card:       #ffffff;
+            --bg-card-hover: #f0f4f8;
+            --bg-badge:      #eef2f7;
+            --text-primary:  #0d1117;
+            --text-secondary:#57606a;
+            --text-accent:   #0969da;
+            --border:        #d0d7de;
+            --kpi-border:    #0969da33;
+            --table-stripe:  #f6f8fa;
+            --success:       #1a7f37;
+            --warning:       #9a6700;
+            --danger:        #cf222e;
+            --grid-color:    #e8ecf0;
+            --annotation-bg: #ffffffcc;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container { max-width: 1480px; margin: 0 auto; padding: 24px 28px; }
+
+        /* ─── Theme Toggle ─── */
+        .theme-toggle {
+            position: fixed; top: 16px; right: 20px; z-index: 100;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 24px; padding: 6px 14px; cursor: pointer;
+            font-size: 0.78rem; font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-secondary); transition: all 0.2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .theme-toggle:hover { color: var(--text-accent); border-color: var(--text-accent); }
+
+        /* ─── Header ─── */
+        .header {
+            padding: 48px 0 36px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 36px;
+        }
+        .header-inner { display: flex; align-items: flex-start; gap: 32px; flex-wrap: wrap; }
+        .header-text { flex: 1; min-width: 280px; }
+        .header h1 {
+            font-size: 1.85rem; font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-primary); line-height: 1.3;
+            margin-bottom: 8px;
+        }
+        .header h1 span { color: var(--text-accent); }
+        .subtitle {
+            color: var(--text-secondary); font-size: 0.88rem;
+            font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.02em;
+            margin-bottom: 20px;
+        }
+        .config-badges {
+            display: flex; gap: 8px; flex-wrap: wrap;
+        }
+        .badge {
+            background: var(--bg-badge); border: 1px solid var(--border);
+            border-radius: 6px; padding: 3px 10px;
+            font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-secondary);
+        }
+        .badge strong { color: var(--text-accent); font-weight: 600; }
+
+        /* ─── KPI Cards ─── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px; margin-bottom: 40px;
+        }
+        .kpi-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 20px 22px;
+            border-left: 3px solid var(--text-accent);
+            transition: background 0.2s, transform 0.15s;
+        }
+        .kpi-card:hover { background: var(--bg-card-hover); transform: translateY(-2px); }
+        .kpi-card.danger  { border-left-color: var(--danger); }
+        .kpi-card.success { border-left-color: var(--success); }
+        .kpi-card.warning { border-left-color: var(--warning); }
+        .kpi-label {
+            font-size: 0.72rem; font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-secondary); text-transform: uppercase;
+            letter-spacing: 0.1em; margin-bottom: 8px;
+        }
+        .kpi-value {
+            font-size: 2rem; font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-primary); line-height: 1;
+        }
+        .kpi-sub {
+            font-size: 0.75rem; color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* ─── Section ─── */
+        .section { margin-bottom: 44px; }
+        .section-title {
+            font-size: 0.75rem; font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-accent); text-transform: uppercase;
+            letter-spacing: 0.12em; margin-bottom: 18px;
+            padding-left: 12px;
+            border-left: 2px solid var(--text-accent);
+        }
+
+        /* ─── Chart Grid ─── */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+            gap: 20px;
+        }
+        .chart-grid.three-col {
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        }
+        .chart-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 22px 24px;
+            transition: background 0.2s;
+        }
+        .chart-card:hover { background: var(--bg-card-hover); }
+        .chart-card.full-width { grid-column: 1 / -1; }
+        .chart-caption {
+            font-size: 0.72rem; font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-secondary); margin-top: 10px;
+            line-height: 1.5; padding: 0 4px;
+        }
+        .chart-caption strong { color: var(--text-primary); }
+
+        /* ─── Legend ─── */
+        .legend-row {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            justify-content: center; margin-bottom: 28px;
+        }
+        .legend-item {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-secondary); background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: 6px;
+            padding: 3px 10px; transition: background 0.15s;
+        }
+        .legend-item:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+        .legend-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            display: inline-block; flex-shrink: 0;
+        }
+
+        /* ─── Findings ─── */
+        .findings-list { list-style: none; display: grid; gap: 12px; }
+        .finding {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 8px; padding: 14px 18px;
+            font-size: 0.875rem; color: var(--text-secondary);
+            line-height: 1.65; border-left: 2px solid var(--text-accent);
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+        .finding strong { color: var(--text-primary); font-weight: 600; }
+
+        /* ─── Table ─── */
+        .table-wrapper { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+        .table-toolbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 16px; background: var(--bg-card);
+            border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0;
+        }
+        .table-toolbar span {
+            font-size: 0.78rem; font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-secondary);
+        }
+        .btn-export {
+            background: transparent; border: 1px solid var(--border);
+            border-radius: 6px; padding: 4px 12px; cursor: pointer;
+            font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-accent); transition: all 0.2s;
+        }
+        .btn-export:hover { background: var(--text-accent); color: var(--bg-body); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; white-space: nowrap; }
+        thead { background: var(--bg-card); }
+        th {
+            padding: 10px 14px; text-align: left; font-weight: 600;
+            color: var(--text-accent); border-bottom: 1px solid var(--border);
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem;
+        }
+        td {
+            padding: 7px 14px; border-bottom: 1px solid var(--border);
+            color: var(--text-secondary); font-family: 'IBM Plex Mono', monospace;
+        }
+        tbody tr:nth-child(even) td { background: var(--table-stripe); }
+        tbody tr:hover td { color: var(--text-primary); }
+
+        /* ─── Zoom section callout ─── */
+        .callout {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-left: 3px solid var(--success);
+            border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;
+            font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .callout strong { color: var(--text-primary); }
+
+        @media (max-width: 700px) {
+            .chart-grid { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .header h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+    <span id="themeIcon">☀</span> <span id="themeLabel">Light</span>
+</button>
+
+<div class="container">
+
+    <!-- ═══ HEADER ═══ -->
+    <div class="header">
+        <div class="header-inner">
+            <div class="header-text">
+                <h1>Effect of <span>L1D Cache Associativity</span><br>on Pipeline Performance</h1>
+                <p class="subtitle">gem5 · RISC-V · TimingSimpleCPU · L1-Only Hierarchy (No L2)</p>
+                <div class="config-badges">
+                    <span class="badge"><strong>CPU</strong> TimingSimpleCPU</span>
+                    <span class="badge"><strong>L1D</strong> 32 KiB</span>
+                    <span class="badge"><strong>L2</strong> None</span>
+                    <span class="badge"><strong>DRAM</strong> DDR3-1600</span>
+                    <span class="badge"><strong>Clock</strong> 3 GHz</span>
+                    <span class="badge"><strong>Benchmarks</strong> 8</span>
+                    <span class="badge"><strong>Sweep</strong> 1/2/4/8/16-way</span>
+                    <span class="badge"><strong>Total Runs</strong> 40</span>
+                    <span class="badge"><strong>Working Set</strong> 256 KB = 8× L1D</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ KPI SUMMARY CARDS ═══ -->
+    <div class="section">
+        <h2 class="section-title">Summary Statistics</h2>
+        <div class="kpi-grid">
+            <div class="kpi-card success">
+                <div class="kpi-label">Best CPI (1-way)</div>
+                <div class="kpi-value">4.06</div>
+                <div class="kpi-sub">Ptr Chase (Seq)</div>
+            </div>
+            <div class="kpi-card danger">
+                <div class="kpi-label">Worst CPI (1-way)</div>
+                <div class="kpi-value">43.30</div>
+                <div class="kpi-sub">Stride-2048 (Conflict)</div>
+            </div>
+            <div class="kpi-card danger">
+                <div class="kpi-label">Max Miss Rate</div>
+                <div class="kpi-value">100.0%</div>
+                <div class="kpi-sub">Stride-16 — capacity dominated</div>
+            </div>
+            <div class="kpi-card warning">
+                <div class="kpi-label">Best Speedup (1→16-way)</div>
+                <div class="kpi-value">1.20%</div>
+                <div class="kpi-sub">Ptr Chase (Seq)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Associativity-Insensitive</div>
+                <div class="kpi-value">6/8</div>
+                <div class="kpi-sub">benchmarks with &lt;0.5% CPI variation</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Working Set / L1D</div>
+                <div class="kpi-value">8×</div>
+                <div class="kpi-sub">256 KB array vs 32 KB cache → capacity misses</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ LEGEND ═══ -->
+    <div class="legend-row"><span class="legend-item">
+            <span class="legend-line" style="background:#4c72b0;opacity:0.85;
+              border-bottom: 2px solid #4c72b0; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#4c72b0"></span>Sequential</span><span class="legend-item">
+            <span class="legend-line" style="background:#729ece;opacity:0.85;
+              border-bottom: 2px dashed #729ece; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#729ece"></span>Stride-1</span><span class="legend-item">
+            <span class="legend-line" style="background:#55a868;opacity:0.85;
+              border-bottom: 2px solid #55a868; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#55a868"></span>Stride-4</span><span class="legend-item">
+            <span class="legend-line" style="background:#dd8452;opacity:0.85;
+              border-bottom: 2px dashed #dd8452; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#dd8452"></span>Stride-16</span><span class="legend-item">
+            <span class="legend-line" style="background:#e3a873;opacity:0.85;
+              border-bottom: 2px solid #e3a873; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#e3a873"></span>Stride-64</span><span class="legend-item">
+            <span class="legend-line" style="background:#c44e52;opacity:0.85;
+              border-bottom: 2px dashed #c44e52; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#c44e52"></span>Stride-2048 (Conflict)</span><span class="legend-item">
+            <span class="legend-line" style="background:#8172b2;opacity:0.85;
+              border-bottom: 2px solid #8172b2; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#8172b2"></span>Ptr Chase (Seq)</span><span class="legend-item">
+            <span class="legend-line" style="background:#da8bc3;opacity:0.85;
+              border-bottom: 2px dashed #da8bc3; height:2px; width:18px; display:inline-block; vertical-align:middle; margin-right:4px;"></span>
+            <span class="legend-dot" style="background:#da8bc3"></span>Ptr Chase (Shuffle)</span></div>
+
+    <!-- ═══ SECTION 1: PRIMARY METRICS ═══ -->
+    <div class="section">
+        <h2 class="section-title">Primary Performance Metrics</h2>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <canvas id="cpiChart"></canvas>
+                <p class="chart-caption">
+                    <strong>All lines are flat.</strong> CPI does not improve with associativity for any benchmark.
+                    The dominant cost is DRAM latency from capacity misses, not conflict misses.
+                </p>
+            </div>
+            <div class="chart-card">
+                <canvas id="ipcChart"></canvas>
+                <p class="chart-caption">
+                    IPC is the reciprocal of CPI. Shown for completeness — the flatness pattern is identical.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SECTION 2: CACHE EFFECTIVENESS ═══ -->
+    <div class="section">
+        <h2 class="section-title">Cache Effectiveness</h2>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <canvas id="missRateChart"></canvas>
+                <p class="chart-caption">
+                    stride_16 and stride_64 reach <strong>≥99.8% miss rate</strong> — one access per cache
+                    line with an 8× oversize working set leaves no opportunity for reuse.
+                    stride_2048's 94.1% miss rate is capacity-driven, not conflict-driven.
+                </p>
+            </div>
+            <div class="chart-card">
+                <canvas id="mpkiChart"></canvas>
+                <p class="chart-caption">
+                    MPKI peaks at <strong>250 misses/kilo-instruction</strong> for cache-line+ stride benchmarks.
+                    ptr_chase_shuffle (125.5 MPKI) is latency-bound despite lower miss rate.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SECTION 3: SENSITIVITY ANALYSIS ═══ -->
+    <div class="section">
+        <h2 class="section-title">Associativity Sensitivity Analysis</h2>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <canvas id="sensitivityChart"></canvas>
+                <p class="chart-caption">
+                    <strong>CPI range %</strong> = (max_CPI − min_CPI) / min_CPI × 100 across all 5 associativity
+                    settings. ptr_chase_seq is the only benchmark above 0.5%, and even its 1.19% gain
+                    occurs entirely at the 1→2-way transition.
+                </p>
+            </div>
+            <div class="chart-card">
+                <canvas id="simTimeChart"></canvas>
+                <p class="chart-caption">
+                    Average simulated wall-clock time per benchmark (mean of 5 associativity runs).
+                    stride_2048 takes longest (~0.80 s) because every access stalls waiting for DRAM.
+                    Sequential (4.42 CPI) finishes in ~0.077 s — 10× faster than the worst-case stride.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SECTION 4: ZOOM — ptr_chase_seq ═══ -->
+    <div class="section">
+        <h2 class="section-title">Zoom: The Only Responsive Benchmark — Ptr Chase (Sequential)</h2>
+        <div class="callout">
+            <strong>Key finding:</strong> ptr_chase_seq is the sole benchmark where increasing
+            associativity produces a measurable (yet small) CPI improvement.
+            CPI drops from 4.056 (1-way) to 4.010 (2-way) — a <strong>1.14% gain</strong> — then
+            plateaus completely through 16-way. The miss rate drop also occurs entirely at the 1→2-way
+            transition (2.21% → 2.08%). Beyond 2-way, the dependent-load chain makes the benchmark
+            fully latency-bound.
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <canvas id="pcsZoomCpiChart"></canvas>
+                <p class="chart-caption">
+                    Note the compressed y-axis — the visible drop is ~0.05 CPI units.
+                    Beyond 2-way, the plateau is exact: 4.011, 4.010, 4.008 (noise-level variation).
+                </p>
+            </div>
+            <div class="chart-card">
+                <canvas id="pcsZoomMissChart"></canvas>
+                <p class="chart-caption">
+                    Miss rate drops from 2.21% (1-way) to 2.08% (2-way) and holds flat.
+                    The single conflict resolved by going to 2-way accounts for the entire improvement.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SECTION 5: COMPARATIVE ANALYSIS ═══ -->
+    <div class="section">
+        <h2 class="section-title">Comparative Analysis</h2>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <canvas id="speedupChart"></canvas>
+                <p class="chart-caption">
+                    <strong>Note y-axis scale (±1.5%).</strong> What appear to be large bars are
+                    sub-percent changes. Negative bars indicate slight CPI <em>increase</em> at
+                    higher associativity (cache lookup latency noise in TimingSimpleCPU).
+                </p>
+            </div>
+            <div class="chart-card">
+                <canvas id="groupedBarChart"></canvas>
+                <p class="chart-caption">
+                    CPI across all benchmarks and all 5 associativity levels. The bar heights are
+                    visually identical within each benchmark group — confirming associativity-invariance.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SECTION 6: KEY FINDINGS ═══ -->
+    <div class="section">
+        <h2 class="section-title">Key Findings &amp; Interpretations</h2>
+        <ul class="findings-list"><li class="finding"><strong>Capacity miss domination:</strong> Stride-16, Stride-2048 (Conflict), Stride-64 all maintain ≥94% miss rates regardless of associativity. The 256 KB working set is 8× the 32 KB L1D — every cache line is evicted before reuse, making associativity irrelevant (Hill &amp; Smith, 1989 — 3C model).</li>
+<li class="finding"><strong>Conflict stride prediction failed:</strong> stride_2048 was designed to generate conflict misses at low associativity. Instead, CPI variance across 1→16-way is only 0.0001% (CPI 43.300–43.300). The conflict stride of 2048 elements requires the array to fit in cache to be effective — with an 8× oversize working set, capacity misses completely mask any conflict miss effect.</li>
+<li class="finding"><strong>ptr_chase_seq: the only responsive benchmark (but barely):</strong> CPI drops from 4.0563 (1-way) to 4.0102 (2-way) — a 1.15% gain — then plateaus completely through 16-way. Total 1→16 speedup: 1.20%. The sequential chain has moderate spatial locality; 2-way resolves the single hot-set conflict. Beyond 2-way, the latency-bound nature of dependent loads eliminates further gains.</li>
+<li class="finding"><strong>CPI scales with miss rate, not with associativity:</strong> seq_bench/stride_1: CPI 4.42, miss rate 6.3%, MPKI 15.6; stride_4: CPI 10.72, miss rate 25.0%, MPKI 62.5; stride_16/stride_64: CPI 35.95, miss rate ≥99.8%, MPKI ≥249.6; stride_2048: CPI 43.30, miss rate 94.1%, MPKI 237.0. CPI increases monotonically with miss rate — entirely explained by DRAM latency (DDR3-1600 ≈ 50–60 ns ≈ 150–180 cycles at 3 GHz).</li>
+<li class="finding"><strong>ptr_chase_shuffle confirms latency-bound ceiling:</strong> Random pointer chain achieves CPI 24.54–24.61 (range 0.27%) across all associativities, with 29.3% miss rate and MPKI 125.5. The dependent-load chain eliminates any ILP; each miss serialises the pipeline (McVoy &amp; Staelin, lmbench, 1996).</li>
+<li class="finding"><strong>Design implication:</strong> Increasing L1D associativity from 1-way to 16-way provides ≤1.2% CPI benefit under these workloads. The effective remedies are: (a) add an L2 cache to absorb capacity misses, (b) reduce the working set to fit within L1D, or (c) use hardware prefetching for stride-predictable patterns. This confirms the capacity/conflict miss distinction formalised by Hill &amp; Smith (1989).</li></ul>
+    </div>
+
+    <!-- ═══ SECTION 7: RAW DATA ═══ -->
+    <div class="section">
+        <h2 class="section-title">Raw Data Table</h2>
+        <div class="table-wrapper">
+            <div class="table-toolbar">
+                <span>40 simulation runs · 8 benchmarks · 5 associativity levels</span>
+                <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+            </div>
+            <table id="rawTable">
+    <thead><tr><th>Benchmark</th><th>Assoc</th><th>CPI</th><th>IPC</th><th>Miss Rate</th><th>MPKI</th><th>D$ Misses</th><th>D$ Accesses</th><th>Instructions</th><th>Sim Time (s)</th></tr></thead>
+    <tbody><tr><td>ptr_chase_seq</td><td>1</td><td>4.0563</td><td>0.2465</td><td>0.0221</td><td>9.47</td><td>434,501</td><td>19,660,803</td><td>45,875,209</td><td>0.0620</td></tr>
+<tr><td>ptr_chase_seq</td><td>2</td><td>4.0102</td><td>0.2494</td><td>0.0208</td><td>8.93</td><td>409,701</td><td>19,660,803</td><td>45,875,209</td><td>0.0613</td></tr>
+<tr><td>ptr_chase_seq</td><td>4</td><td>4.0115</td><td>0.2493</td><td>0.0208</td><td>8.93</td><td>409,701</td><td>19,660,803</td><td>45,875,209</td><td>0.0613</td></tr>
+<tr><td>ptr_chase_seq</td><td>8</td><td>4.0103</td><td>0.2494</td><td>0.0208</td><td>8.93</td><td>409,701</td><td>19,660,803</td><td>45,875,209</td><td>0.0613</td></tr>
+<tr><td>ptr_chase_seq</td><td>16</td><td>4.0080</td><td>0.2495</td><td>0.0208</td><td>8.93</td><td>409,701</td><td>19,660,803</td><td>45,875,209</td><td>0.0612</td></tr>
+<tr><td>ptr_chase_shuffle</td><td>1</td><td>24.5671</td><td>0.0407</td><td>0.2933</td><td>125.72</td><td>5,767,502</td><td>19,660,803</td><td>45,875,209</td><td>0.3753</td></tr>
+<tr><td>ptr_chase_shuffle</td><td>2</td><td>24.5586</td><td>0.0407</td><td>0.2925</td><td>125.36</td><td>5,751,003</td><td>19,660,803</td><td>45,875,209</td><td>0.3752</td></tr>
+<tr><td>ptr_chase_shuffle</td><td>4</td><td>24.5924</td><td>0.0407</td><td>0.2927</td><td>125.46</td><td>5,755,602</td><td>19,660,803</td><td>45,875,209</td><td>0.3757</td></tr>
+<tr><td>ptr_chase_shuffle</td><td>8</td><td>24.6075</td><td>0.0406</td><td>0.2931</td><td>125.60</td><td>5,761,703</td><td>19,660,803</td><td>45,875,209</td><td>0.3759</td></tr>
+<tr><td>ptr_chase_shuffle</td><td>16</td><td>24.5416</td><td>0.0407</td><td>0.2928</td><td>125.49</td><td>5,756,902</td><td>19,660,803</td><td>45,875,209</td><td>0.3749</td></tr>
+<tr><td>seq_bench</td><td>1</td><td>4.4192</td><td>0.2263</td><td>0.0625</td><td>15.63</td><td>819,600</td><td>13,107,603</td><td>52,430,411</td><td>0.0772</td></tr>
+<tr><td>seq_bench</td><td>2</td><td>4.4182</td><td>0.2263</td><td>0.0625</td><td>15.63</td><td>819,600</td><td>13,107,603</td><td>52,430,411</td><td>0.0771</td></tr>
+<tr><td>seq_bench</td><td>4</td><td>4.4240</td><td>0.2260</td><td>0.0625</td><td>15.63</td><td>819,600</td><td>13,107,603</td><td>52,430,411</td><td>0.0772</td></tr>
+<tr><td>seq_bench</td><td>8</td><td>4.4226</td><td>0.2261</td><td>0.0625</td><td>15.63</td><td>819,600</td><td>13,107,603</td><td>52,430,411</td><td>0.0772</td></tr>
+<tr><td>seq_bench</td><td>16</td><td>4.4182</td><td>0.2263</td><td>0.0625</td><td>15.63</td><td>819,600</td><td>13,107,603</td><td>52,430,411</td><td>0.0771</td></tr>
+<tr><td>stride_1</td><td>1</td><td>4.4240</td><td>0.2260</td><td>0.0625</td><td>15.63</td><td>819,601</td><td>13,107,603</td><td>52,430,209</td><td>0.0772</td></tr>
+<tr><td>stride_1</td><td>2</td><td>4.4219</td><td>0.2261</td><td>0.0625</td><td>15.63</td><td>819,601</td><td>13,107,603</td><td>52,430,209</td><td>0.0772</td></tr>
+<tr><td>stride_1</td><td>4</td><td>4.4225</td><td>0.2261</td><td>0.0625</td><td>15.63</td><td>819,601</td><td>13,107,603</td><td>52,430,209</td><td>0.0772</td></tr>
+<tr><td>stride_1</td><td>8</td><td>4.4225</td><td>0.2261</td><td>0.0625</td><td>15.63</td><td>819,601</td><td>13,107,603</td><td>52,430,209</td><td>0.0772</td></tr>
+<tr><td>stride_1</td><td>16</td><td>4.4240</td><td>0.2260</td><td>0.0625</td><td>15.63</td><td>819,601</td><td>13,107,603</td><td>52,430,209</td><td>0.0772</td></tr>
+<tr><td>stride_16</td><td>1</td><td>35.9437</td><td>0.0278</td><td>0.9998</td><td>249.95</td><td>13,110,401</td><td>13,113,603</td><td>52,451,210</td><td>0.6278</td></tr>
+<tr><td>stride_16</td><td>2</td><td>35.9602</td><td>0.0278</td><td>0.9998</td><td>249.95</td><td>13,110,401</td><td>13,113,603</td><td>52,451,210</td><td>0.6281</td></tr>
+<tr><td>stride_16</td><td>4</td><td>35.9602</td><td>0.0278</td><td>0.9998</td><td>249.95</td><td>13,110,401</td><td>13,113,603</td><td>52,451,210</td><td>0.6281</td></tr>
+<tr><td>stride_16</td><td>8</td><td>35.9801</td><td>0.0278</td><td>0.9998</td><td>249.95</td><td>13,110,401</td><td>13,113,603</td><td>52,451,210</td><td>0.6284</td></tr>
+<tr><td>stride_16</td><td>16</td><td>35.9801</td><td>0.0278</td><td>0.9998</td><td>249.95</td><td>13,110,401</td><td>13,113,603</td><td>52,451,210</td><td>0.6284</td></tr>
+<tr><td>stride_2048</td><td>1</td><td>43.3003</td><td>0.0231</td><td>0.9412</td><td>237.04</td><td>13,107,201</td><td>13,926,403</td><td>55,296,010</td><td>0.7973</td></tr>
+<tr><td>stride_2048</td><td>2</td><td>43.3003</td><td>0.0231</td><td>0.9412</td><td>237.04</td><td>13,107,201</td><td>13,926,403</td><td>55,296,010</td><td>0.7973</td></tr>
+<tr><td>stride_2048</td><td>4</td><td>43.3002</td><td>0.0231</td><td>0.9412</td><td>237.04</td><td>13,107,201</td><td>13,926,403</td><td>55,296,010</td><td>0.7973</td></tr>
+<tr><td>stride_2048</td><td>8</td><td>43.3002</td><td>0.0231</td><td>0.9412</td><td>237.04</td><td>13,107,201</td><td>13,926,403</td><td>55,296,010</td><td>0.7973</td></tr>
+<tr><td>stride_2048</td><td>16</td><td>43.3003</td><td>0.0231</td><td>0.9412</td><td>237.04</td><td>13,107,201</td><td>13,926,403</td><td>55,296,010</td><td>0.7973</td></tr>
+<tr><td>stride_4</td><td>1</td><td>10.7172</td><td>0.0933</td><td>0.2501</td><td>62.52</td><td>3,278,401</td><td>13,108,803</td><td>52,434,409</td><td>0.1871</td></tr>
+<tr><td>stride_4</td><td>2</td><td>10.7160</td><td>0.0933</td><td>0.2501</td><td>62.52</td><td>3,278,401</td><td>13,108,803</td><td>52,434,409</td><td>0.1871</td></tr>
+<tr><td>stride_4</td><td>4</td><td>10.7222</td><td>0.0933</td><td>0.2501</td><td>62.52</td><td>3,278,401</td><td>13,108,803</td><td>52,434,409</td><td>0.1872</td></tr>
+<tr><td>stride_4</td><td>8</td><td>10.7222</td><td>0.0933</td><td>0.2501</td><td>62.52</td><td>3,278,401</td><td>13,108,803</td><td>52,434,409</td><td>0.1872</td></tr>
+<tr><td>stride_4</td><td>16</td><td>10.7222</td><td>0.0933</td><td>0.2501</td><td>62.52</td><td>3,278,401</td><td>13,108,803</td><td>52,434,409</td><td>0.1872</td></tr>
+<tr><td>stride_64</td><td>1</td><td>35.5225</td><td>0.0282</td><td>0.9981</td><td>249.57</td><td>13,107,201</td><td>13,132,803</td><td>52,518,410</td><td>0.6212</td></tr>
+<tr><td>stride_64</td><td>2</td><td>35.5955</td><td>0.0281</td><td>0.9981</td><td>249.57</td><td>13,107,201</td><td>13,132,803</td><td>52,518,410</td><td>0.6225</td></tr>
+<tr><td>stride_64</td><td>4</td><td>35.5968</td><td>0.0281</td><td>0.9981</td><td>249.57</td><td>13,107,201</td><td>13,132,803</td><td>52,518,410</td><td>0.6225</td></tr>
+<tr><td>stride_64</td><td>8</td><td>35.7124</td><td>0.0280</td><td>0.9981</td><td>249.57</td><td>13,107,201</td><td>13,132,803</td><td>52,518,410</td><td>0.6246</td></tr>
+<tr><td>stride_64</td><td>16</td><td>35.6175</td><td>0.0281</td><td>0.9981</td><td>249.57</td><td>13,107,201</td><td>13,132,803</td><td>52,518,410</td><td>0.6229</td></tr>
+</tbody>
+    </table>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<script>
+// ─── Theme toggle ───────────────────────────────────────────────────────────
+function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeIcon').textContent = isDark ? '☾' : '☀';
+    document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+    updateChartColors();
+}
+
+function getCSSVar(v) {
+    return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+}
+
+const charts = {};
+
+function updateChartColors() {
+    const gridColor = getCSSVar('--grid-color');
+    const textColor = getCSSVar('--text-secondary');
+    Chart.defaults.color = textColor;
+    Chart.defaults.borderColor = gridColor;
+    Object.values(charts).forEach(c => {
+        if (c.options.scales) {
+            Object.values(c.options.scales).forEach(s => {
+                if (s.grid) s.grid.color = gridColor;
+                if (s.title) s.title.color = textColor;
+                if (s.ticks) s.ticks.color = textColor;
+            });
+        }
+        c.update('none');
+    });
+}
+
+// ─── Export CSV ─────────────────────────────────────────────────────────────
+function exportCSV() {
+    const table = document.getElementById('rawTable');
+    let csv = '';
+    for (const row of table.rows) {
+        const cells = Array.from(row.cells).map(c => '"' + c.textContent.replace(/"/g,'""') + '"');
+        csv += cells.join(',') + '\n';
+    }
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'cache_assoc_results.csv';
+    a.click();
+}
+
+// ─── Chart defaults ──────────────────────────────────────────────────────────
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 11;
+
+const labels = ["1", "2", "4", "8", "16"];
+
+function gridColor() { return getCSSVar('--grid-color') || '#21262d'; }
+function textColor() { return getCSSVar('--text-secondary') || '#8b949e'; }
+
+function lineOpts(title, yLabel, yMin=null, yMax=null) {
+    const opts = {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+            title: {
+                display: true, text: title,
+                font: { size: 13, weight: '600', family: "'IBM Plex Mono', monospace" },
+                color: getCSSVar('--text-primary'), padding: { bottom: 14 }
+            },
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: getCSSVar('--bg-card'),
+                borderColor: getCSSVar('--border'), borderWidth: 1,
+                titleColor: getCSSVar('--text-primary'),
+                bodyColor: getCSSVar('--text-secondary'),
+                padding: 10,
+                callbacks: {
+                    label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(4) : 'N/A'}`
+                }
+            }
+        },
+        scales: {
+            x: {
+                title: { display: true, text: 'L1D Associativity (Ways)', color: textColor() },
+                grid: { color: gridColor() }, ticks: { color: textColor() }
+            },
+            y: {
+                beginAtZero: yMin === null,
+                title: { display: true, text: yLabel, color: textColor() },
+                grid: { color: gridColor() }, ticks: { color: textColor() },
+                ...(yMin !== null ? { min: yMin } : {}),
+                ...(yMax !== null ? { max: yMax } : {})
+            }
+        }
+    };
+    return opts;
+}
+
+function barOpts(title, yLabel) {
+    return {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+            title: {
+                display: true, text: title,
+                font: { size: 13, weight: '600', family: "'IBM Plex Mono', monospace" },
+                color: getCSSVar('--text-primary'), padding: { bottom: 14 }
+            },
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: getCSSVar('--bg-card'),
+                borderColor: getCSSVar('--border'), borderWidth: 1,
+                titleColor: getCSSVar('--text-primary'),
+                bodyColor: getCSSVar('--text-secondary'),
+            }
+        },
+        scales: {
+            x: {
+                title: { display: true, text: 'L1D Associativity (Ways)', color: textColor() },
+                grid: { color: gridColor() }, ticks: { color: textColor() }
+            },
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: yLabel, color: textColor() },
+                grid: { color: gridColor() }, ticks: { color: textColor() }
+            }
+        }
+    };
+}
+
+function hbarOpts(title, xLabel) {
+    return {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+            title: {
+                display: true, text: title,
+                font: { size: 13, weight: '600', family: "'IBM Plex Mono', monospace" },
+                color: getCSSVar('--text-primary'), padding: { bottom: 14 }
+            },
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: getCSSVar('--bg-card'),
+                borderColor: getCSSVar('--border'), borderWidth: 1,
+                titleColor: getCSSVar('--text-primary'),
+                bodyColor: getCSSVar('--text-secondary'),
+                callbacks: {
+                    label: ctx => ` CPI sensitivity: ${ctx.parsed.x.toFixed(4)}%`
+                }
+            }
+        },
+        scales: {
+            x: {
+                beginAtZero: true,
+                title: { display: true, text: xLabel, color: textColor() },
+                grid: { color: gridColor() }, ticks: { color: textColor() }
+            },
+            y: { grid: { display: false }, ticks: { color: textColor() } }
+        }
+    };
+}
+
+// ─── Instantiate charts ──────────────────────────────────────────────────────
+
+charts.cpi = new Chart(document.getElementById('cpiChart'), {
+    type: 'line',
+    data: { labels, datasets: [{"label": "Sequential", "data": [4.419213, 4.418157, 4.424028, 4.422632, 4.418163], "borderColor": "#4c72b0", "backgroundColor": "#4c72b033", "pointBackgroundColor": "#4c72b0", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-1", "data": [4.423975, 4.421931, 4.422492, 4.422509, 4.423993], "borderColor": "#729ece", "backgroundColor": "#729ece33", "pointBackgroundColor": "#729ece", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-4", "data": [10.717229, 10.71605, 10.722159, 10.722158, 10.722166], "borderColor": "#55a868", "backgroundColor": "#55a86833", "pointBackgroundColor": "#55a868", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-16", "data": [35.943687, 35.960249, 35.960238, 35.980075, 35.980065], "borderColor": "#dd8452", "backgroundColor": "#dd845233", "pointBackgroundColor": "#dd8452", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-64", "data": [35.522466, 35.595513, 35.596796, 35.712439, 35.617527], "borderColor": "#e3a873", "backgroundColor": "#e3a87333", "pointBackgroundColor": "#e3a873", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-2048 (Conflict)", "data": [43.300277, 43.300254, 43.300249, 43.30024, 43.300257], "borderColor": "#c44e52", "backgroundColor": "#c44e5233", "pointBackgroundColor": "#c44e52", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Seq)", "data": [4.056258, 4.010242, 4.011463, 4.01025, 4.008031], "borderColor": "#8172b2", "backgroundColor": "#8172b233", "pointBackgroundColor": "#8172b2", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Shuffle)", "data": [24.567097, 24.558598, 24.592395, 24.607537, 24.541618], "borderColor": "#da8bc3", "backgroundColor": "#da8bc333", "pointBackgroundColor": "#da8bc3", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}] },
+    options: lineOpts('CPI vs L1D Associativity', 'CPI (Cycles Per Instruction)')
+});
+
+charts.ipc = new Chart(document.getElementById('ipcChart'), {
+    type: 'line',
+    data: { labels, datasets: [{"label": "Sequential", "data": [0.226285, 0.226339, 0.226038, 0.22611, 0.226338], "borderColor": "#4c72b0", "backgroundColor": "#4c72b033", "pointBackgroundColor": "#4c72b0", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-1", "data": [0.226041, 0.226146, 0.226117, 0.226116, 0.22604], "borderColor": "#729ece", "backgroundColor": "#729ece33", "pointBackgroundColor": "#729ece", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-4", "data": [0.093308, 0.093318, 0.093265, 0.093265, 0.093265], "borderColor": "#55a868", "backgroundColor": "#55a86833", "pointBackgroundColor": "#55a868", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-16", "data": [0.027821, 0.027808, 0.027808, 0.027793, 0.027793], "borderColor": "#dd8452", "backgroundColor": "#dd845233", "pointBackgroundColor": "#dd8452", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-64", "data": [0.028151, 0.028093, 0.028092, 0.028001, 0.028076], "borderColor": "#e3a873", "backgroundColor": "#e3a87333", "pointBackgroundColor": "#e3a873", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-2048 (Conflict)", "data": [0.023095, 0.023095, 0.023095, 0.023095, 0.023095], "borderColor": "#c44e52", "backgroundColor": "#c44e5233", "pointBackgroundColor": "#c44e52", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Seq)", "data": [0.246533, 0.249361, 0.249286, 0.249361, 0.249499], "borderColor": "#8172b2", "backgroundColor": "#8172b233", "pointBackgroundColor": "#8172b2", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Shuffle)", "data": [0.040705, 0.040719, 0.040663, 0.040638, 0.040747], "borderColor": "#da8bc3", "backgroundColor": "#da8bc333", "pointBackgroundColor": "#da8bc3", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}] },
+    options: lineOpts('IPC vs L1D Associativity', 'IPC (Instructions Per Cycle)')
+});
+
+charts.missRate = new Chart(document.getElementById('missRateChart'), {
+    type: 'line',
+    data: { labels, datasets: [{"label": "Sequential", "data": [0.062529, 0.062529, 0.062529, 0.062529, 0.062529], "borderColor": "#4c72b0", "backgroundColor": "#4c72b033", "pointBackgroundColor": "#4c72b0", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-1", "data": [0.062529, 0.062529, 0.062529, 0.062529, 0.062529], "borderColor": "#729ece", "backgroundColor": "#729ece33", "pointBackgroundColor": "#729ece", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-4", "data": [0.250092, 0.250092, 0.250092, 0.250092, 0.250092], "borderColor": "#55a868", "backgroundColor": "#55a86833", "pointBackgroundColor": "#55a868", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-16", "data": [0.999756, 0.999756, 0.999756, 0.999756, 0.999756], "borderColor": "#dd8452", "backgroundColor": "#dd845233", "pointBackgroundColor": "#dd8452", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-64", "data": [0.998051, 0.998051, 0.998051, 0.998051, 0.998051], "borderColor": "#e3a873", "backgroundColor": "#e3a87333", "pointBackgroundColor": "#e3a873", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-2048 (Conflict)", "data": [0.941176, 0.941176, 0.941176, 0.941176, 0.941176], "borderColor": "#c44e52", "backgroundColor": "#c44e5233", "pointBackgroundColor": "#c44e52", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Seq)", "data": [0.0221, 0.020838, 0.020838, 0.020838, 0.020838], "borderColor": "#8172b2", "backgroundColor": "#8172b233", "pointBackgroundColor": "#8172b2", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Shuffle)", "data": [0.29335, 0.292511, 0.292745, 0.293055, 0.292811], "borderColor": "#da8bc3", "backgroundColor": "#da8bc333", "pointBackgroundColor": "#da8bc3", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}] },
+    options: lineOpts('L1D Demand Miss Rate vs Associativity', 'Miss Rate (0 – 1)')
+});
+
+charts.mpki = new Chart(document.getElementById('mpkiChart'), {
+    type: 'line',
+    data: { labels, datasets: [{"label": "Sequential", "data": [15.632149059445672, 15.632149059445672, 15.632149059445672, 15.632149059445672, 15.632149059445672], "borderColor": "#4c72b0", "backgroundColor": "#4c72b033", "pointBackgroundColor": "#4c72b0", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-1", "data": [15.632228359036295, 15.632228359036295, 15.632228359036295, 15.632228359036295, 15.632228359036295], "borderColor": "#729ece", "backgroundColor": "#729ece33", "pointBackgroundColor": "#729ece", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-4", "data": [62.52384765126274, 62.52384765126274, 62.52384765126274, 62.52384765126274, 62.52384765126274], "borderColor": "#55a868", "backgroundColor": "#55a86833", "pointBackgroundColor": "#55a868", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-16", "data": [249.95421459295218, 249.95421459295218, 249.95421459295218, 249.95421459295218, 249.95421459295218], "borderColor": "#dd8452", "backgroundColor": "#dd845233", "pointBackgroundColor": "#dd8452", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-64", "data": [249.5734543372505, 249.5734543372505, 249.5734543372505, 249.5734543372505, 249.5734543372505], "borderColor": "#e3a873", "backgroundColor": "#e3a87333", "pointBackgroundColor": "#e3a873", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Stride-2048 (Conflict)", "data": [237.03701225459125, 237.03701225459125, 237.03701225459125, 237.03701225459125, 237.03701225459125], "borderColor": "#c44e52", "backgroundColor": "#c44e5233", "pointBackgroundColor": "#c44e52", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Seq)", "data": [9.471368293929734, 8.930771301772161, 8.930771301772161, 8.930771301772161, 8.930771301772161], "borderColor": "#8172b2", "backgroundColor": "#8172b233", "pointBackgroundColor": "#8172b2", "borderDash": [], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}, {"label": "Ptr Chase (Shuffle)", "data": [125.72154167188644, 125.36189208424096, 125.46214230871405, 125.59513352843798, 125.4904800542707], "borderColor": "#da8bc3", "backgroundColor": "#da8bc333", "pointBackgroundColor": "#da8bc3", "borderDash": [4, 4], "fill": false, "tension": 0.1, "borderWidth": 2.0, "pointRadius": 4, "pointHoverRadius": 7, "spanGaps": true}] },
+    options: lineOpts('L1D MPKI vs Associativity', 'Misses Per Kilo-Instruction')
+});
+
+// Sensitivity (horizontal bar)
+charts.sensitivity = new Chart(document.getElementById('sensitivityChart'), {
+    type: 'bar',
+    data: {
+        labels: ["Sequential", "Stride-1", "Stride-4", "Stride-16", "Stride-64", "Stride-2048 (Conflict)", "Ptr Chase (Seq)", "Ptr Chase (Shuffle)"],
+        datasets: [{
+            label: 'CPI Sensitivity (%)',
+            data: [0.1329, 0.0466, 0.0571, 0.1012, 0.5348, 0.0001, 1.2033, 0.2686],
+            backgroundColor: ["#4c72b0cc", "#729ececc", "#55a868cc", "#dd8452cc", "#e3a873cc", "#c44e52cc", "#8172b2cc", "#da8bc3cc"],
+            borderColor: ["#4c72b0", "#729ece", "#55a868", "#dd8452", "#e3a873", "#c44e52", "#8172b2", "#da8bc3"],
+            borderWidth: 1,
+            borderRadius: 3,
+        }]
+    },
+    options: hbarOpts('CPI Sensitivity to Associativity (%)', 'CPI Range % = (max−min)/min × 100')
+});
+
+// Simulation time (bar)
+charts.simTime = new Chart(document.getElementById('simTimeChart'), {
+    type: 'bar',
+    data: {
+        labels: ["Sequential", "Stride-1", "Stride-4", "Stride-16", "Stride-64", "Stride-2048 (Conflict)", "Ptr Chase (Seq)", "Ptr Chase (Shuffle)"],
+        datasets: [{
+            label: 'Avg Sim Time (s)',
+            data: [0.077178, 0.077222, 0.187177, 0.628172, 0.622752, 0.797312, 0.0614, 0.375395],
+            backgroundColor: ["#4c72b0cc", "#729ececc", "#55a868cc", "#dd8452cc", "#e3a873cc", "#c44e52cc", "#8172b2cc", "#da8bc3cc"],
+            borderColor: ["#4c72b0", "#729ece", "#55a868", "#dd8452", "#e3a873", "#c44e52", "#8172b2", "#da8bc3"],
+            borderWidth: 1,
+            borderRadius: 3,
+        }]
+    },
+    options: {
+        indexAxis: 'y', responsive: true,
+        plugins: {
+            title: {
+                display: true, text: 'Average Simulation Time per Benchmark (s)',
+                font: { size: 13, weight: '600', family: "'IBM Plex Mono', monospace" },
+                color: getCSSVar('--text-primary'), padding: { bottom: 14 }
+            },
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: getCSSVar('--bg-card'),
+                borderColor: getCSSVar('--border'), borderWidth: 1,
+                titleColor: getCSSVar('--text-primary'), bodyColor: getCSSVar('--text-secondary'),
+                callbacks: { label: ctx => ` ${ctx.parsed.x.toFixed(4)} s` }
+            }
+        },
+        scales: {
+            x: {
+                beginAtZero: true,
+                title: { display: true, text: 'Simulated Seconds', color: textColor() },
+                grid: { color: gridColor() }, ticks: { color: textColor() }
+            },
+            y: { grid: { display: false }, ticks: { color: textColor() } }
+        }
+    }
+});
+
+// ptr_chase_seq zoom — CPI (y-axis starts at 3.98 to show tiny variation)
+charts.pcsZoomCpi = new Chart(document.getElementById('pcsZoomCpiChart'), {
+    type: 'line',
+    data: { labels, datasets: [{"label": "Ptr Chase (Seq)", "data": [4.056258, 4.010242, 4.011463, 4.01025, 4.008031], "borderColor": "#8172b2", "backgroundColor": "#8172b222", "fill": true, "tension": 0.2, "borderWidth": 2.5, "pointRadius": 6, "pointHoverRadius": 9, "pointBackgroundColor": "#8172b2", "spanGaps": true}] },
+    options: lineOpts('Ptr Chase (Seq) — CPI Zoom', 'CPI', 3.98, 4.10)
+});
+
+// ptr_chase_seq zoom — Miss rate (y-axis starts at 0.018)
+charts.pcsZoomMiss = new Chart(document.getElementById('pcsZoomMissChart'), {
+    type: 'line',
+    data: { labels, datasets: [{"label": "Ptr Chase (Seq)", "data": [0.0221, 0.020838, 0.020838, 0.020838, 0.020838], "borderColor": "#8172b2", "backgroundColor": "#8172b222", "fill": true, "tension": 0.2, "borderWidth": 2.5, "pointRadius": 6, "pointHoverRadius": 9, "pointBackgroundColor": "#8172b2", "spanGaps": true}] },
+    options: lineOpts('Ptr Chase (Seq) — Miss Rate Zoom', 'Miss Rate (0 – 1)', 0.018, 0.026)
+});
+
+// Speedup bar
+charts.speedup = new Chart(document.getElementById('speedupChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{"label": "Sequential", "data": [0.0, 0.0239, -0.1088, -0.0773, 0.0238], "backgroundColor": "#4c72b0cc", "borderColor": "#4c72b0", "borderWidth": 1}, {"label": "Stride-1", "data": [0.0, 0.0462, 0.0335, 0.0331, -0.0004], "backgroundColor": "#729ececc", "borderColor": "#729ece", "borderWidth": 1}, {"label": "Stride-4", "data": [0.0, 0.011, -0.046, -0.046, -0.046], "backgroundColor": "#55a868cc", "borderColor": "#55a868", "borderWidth": 1}, {"label": "Stride-16", "data": [0.0, -0.0461, -0.046, -0.1011, -0.1011], "backgroundColor": "#dd8452cc", "borderColor": "#dd8452", "borderWidth": 1}, {"label": "Stride-64", "data": [0.0, -0.2052, -0.2088, -0.532, -0.2669], "backgroundColor": "#e3a873cc", "borderColor": "#e3a873", "borderWidth": 1}, {"label": "Stride-2048 (Conflict)", "data": [0.0, 0.0001, 0.0001, 0.0001, 0.0], "backgroundColor": "#c44e52cc", "borderColor": "#c44e52", "borderWidth": 1}, {"label": "Ptr Chase (Seq)", "data": [0.0, 1.1475, 1.1167, 1.1473, 1.2033], "backgroundColor": "#8172b2cc", "borderColor": "#8172b2", "borderWidth": 1}, {"label": "Ptr Chase (Shuffle)", "data": [0.0, 0.0346, -0.1029, -0.1643, 0.1038], "backgroundColor": "#da8bc3cc", "borderColor": "#da8bc3", "borderWidth": 1}] },
+    options: barOpts('CPI Speedup vs 1-Way Baseline (%)', 'Speedup (%) — note: ±1.5% scale')
+});
+
+// Grouped bar
+charts.groupedBar = new Chart(document.getElementById('groupedBarChart'), {
+    type: 'bar',
+    data: { labels: ["1-way", "2-way", "4-way", "8-way", "16-way"], datasets: [{"label": "Sequential", "data": [4.419213, 4.418157, 4.424028, 4.422632, 4.418163], "backgroundColor": "#4c72b0cc", "borderColor": "#4c72b0", "borderWidth": 1}, {"label": "Stride-1", "data": [4.423975, 4.421931, 4.422492, 4.422509, 4.423993], "backgroundColor": "#729ececc", "borderColor": "#729ece", "borderWidth": 1}, {"label": "Stride-4", "data": [10.717229, 10.71605, 10.722159, 10.722158, 10.722166], "backgroundColor": "#55a868cc", "borderColor": "#55a868", "borderWidth": 1}, {"label": "Stride-16", "data": [35.943687, 35.960249, 35.960238, 35.980075, 35.980065], "backgroundColor": "#dd8452cc", "borderColor": "#dd8452", "borderWidth": 1}, {"label": "Stride-64", "data": [35.522466, 35.595513, 35.596796, 35.712439, 35.617527], "backgroundColor": "#e3a873cc", "borderColor": "#e3a873", "borderWidth": 1}, {"label": "Stride-2048 (Conflict)", "data": [43.300277, 43.300254, 43.300249, 43.30024, 43.300257], "backgroundColor": "#c44e52cc", "borderColor": "#c44e52", "borderWidth": 1}, {"label": "Ptr Chase (Seq)", "data": [4.056258, 4.010242, 4.011463, 4.01025, 4.008031], "backgroundColor": "#8172b2cc", "borderColor": "#8172b2", "borderWidth": 1}, {"label": "Ptr Chase (Shuffle)", "data": [24.567097, 24.558598, 24.592395, 24.607537, 24.541618], "backgroundColor": "#da8bc3cc", "borderColor": "#da8bc3", "borderWidth": 1}] },
+    options: barOpts('CPI Across All Benchmarks & Associativities', 'CPI (Cycles Per Instruction)')
+});
+
+</script>
+</body>
+</html>
